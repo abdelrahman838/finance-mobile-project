@@ -264,6 +264,7 @@ private fun categoryStyleFor(category: String, isIncome: Boolean): CategoryStyle
         TransactionCategory.TRANSPORT, TransactionCategory.TRAVEL -> Green100 to Green500
         TransactionCategory.BILLS -> ChipGray to Ink
         TransactionCategory.FUN, TransactionCategory.HEALTH -> ExpenseRedSoft to ExpenseRed
+        TransactionCategory.GOALS -> Green100 to Green700
         TransactionCategory.MORE -> ChipGray to InkMuted
     }
     return CategoryStyle(shared.icon, background, tint)

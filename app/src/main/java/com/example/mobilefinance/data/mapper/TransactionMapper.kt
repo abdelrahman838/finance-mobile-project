@@ -39,6 +39,7 @@ object RoomTransactionMapper : TransactionMapper<Transaction> {
         TransactionCategory.FUN -> "Fun"
         TransactionCategory.HEALTH -> "Health"
         TransactionCategory.TRAVEL -> "Travel"
+        TransactionCategory.GOALS -> "Goals"
         TransactionCategory.MORE -> "More"
     }
 

@@ -38,6 +38,7 @@ enum class TransactionCategory(val label: String, val icon: ImageVector) {
     FUN("Fun", Icons.Outlined.LocalActivity),
     HEALTH("Health", Icons.Outlined.MonitorHeart),
     TRAVEL("Travel", Icons.Outlined.Flight),
+    GOALS("Goals", Icons.Outlined.Savings),
     MORE("More", Icons.Outlined.MoreHoriz)
 }
 

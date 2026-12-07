@@ -8,5 +8,6 @@ enum class TransactionCategory {
     FUN,
     HEALTH,
     TRAVEL,
+    GOALS,
     MORE
 }
