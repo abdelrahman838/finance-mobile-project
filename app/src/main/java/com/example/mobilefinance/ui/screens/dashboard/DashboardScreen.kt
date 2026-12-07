@@ -45,6 +45,7 @@ import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.PieChart
 import androidx.compose.material.icons.outlined.Receipt
 import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material.icons.outlined.Work
@@ -591,6 +592,7 @@ private fun categoryStyle(transaction: DashboardTransaction): CategoryStyle {
         "fun" -> CategoryStyle(Icons.Outlined.LocalActivity, Color(0xFFC2417A), Color(0xFFFBE5EF))
         "health" -> CategoryStyle(Icons.Outlined.Favorite, Color(0xFFD13B3B), Color(0xFFFCE8E6))
         "travel" -> CategoryStyle(Icons.Outlined.Flight, Color(0xFF1F8A9B), Color(0xFFDDF2F4))
+        "goals", "savings" -> CategoryStyle(Icons.Outlined.Savings, Green700, Green100)
         else -> CategoryStyle(Icons.Outlined.Receipt, InkMuted, Background)
     }
 }

@@ -10,6 +10,7 @@ import com.example.mobilefinance.data.local.dao.TransactionDao
 import com.example.mobilefinance.data.local.entity.Transaction
 import com.example.mobilefinance.data.local.entity.TransactionCategory as EntityCategory
 import com.example.mobilefinance.data.local.entity.TransactionType as EntityType
+import com.example.mobilefinance.data.remote.SupabaseTransactionRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -70,7 +71,8 @@ data class EditTransactionUiState(
 // ViewModel for Edit Transaction screen.
 class EditTransactionScreenViewModel(
     private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
-    private val transactionDao: TransactionDao? = null
+    private val transactionDao: TransactionDao? = null,
+    private val supabaseRepository: SupabaseTransactionRepository? = null
 ) : ViewModel() {
 
     private var loadedTransaction: Transaction? = null
@@ -89,8 +91,43 @@ class EditTransactionScreenViewModel(
         }
     }
 
-    //Loads transaction from Room
+    // Loads transaction from Supabase (or Room fallback)
     fun loadTransactionById(id: Long) {
+        val remoteRepo = supabaseRepository
+        if (remoteRepo != null) {
+            viewModelScope.launch {
+                _uiState.update { it.copy(isLoading = true, formError = null) }
+                try {
+                    val tx = remoteRepo.getTransactionById(id)
+                    if (tx != null) {
+                        val uiCat = TransactionCategory.entries.find {
+                            it.name.equals(tx.category, ignoreCase = true)
+                        } ?: TransactionCategory.MORE
+                        val formattedDateTime = formatToDisplayDateTime(tx.date, tx.time)
+                        _uiState.update {
+                            it.copy(
+                                transactionId = tx.transactionId,
+                                merchantName = tx.title,
+                                amount = String.format(Locale.US, "%.2f", tx.amount),
+                                isExpense = !tx.type.equals("INCOME", ignoreCase = true),
+                                selectedCategory = uiCat,
+                                dateTime = formattedDateTime,
+                                description = tx.description,
+                                rawDate = tx.date,
+                                rawTime = tx.time,
+                                isLoading = false
+                            )
+                        }
+                    } else {
+                        _uiState.update { it.copy(isLoading = false, formError = "Transaction not found") }
+                    }
+                } catch (e: Exception) {
+                    _uiState.update { it.copy(isLoading = false, formError = e.message ?: "Failed to load transaction") }
+                }
+            }
+            return
+        }
+
         val dao = transactionDao ?: return
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
@@ -244,8 +281,42 @@ class EditTransactionScreenViewModel(
 
         val validAmount = amountVal ?: return
 
+        val remoteRepo = supabaseRepository
         val dao = transactionDao
-        if (dao != null && state.transactionId > 0L) {
+        if (remoteRepo != null && state.transactionId > 0L) {
+            viewModelScope.launch {
+                _uiState.update { it.copy(isLoading = true, formError = null) }
+                try {
+                    val (extractedDate, extractedTime) = if (state.rawDate.isNotEmpty() && state.rawTime.isNotEmpty()) {
+                        Pair(state.rawDate, state.rawTime)
+                    } else {
+                        splitDisplayDateTime(state.dateTime)
+                    }
+
+                    val entityType = if (state.isExpense) EntityType.EXPENSE else EntityType.INCOME
+                    val entityCategory = mapUiCategoryToEntity(state.selectedCategory)
+
+                    remoteRepo.updateTransaction(
+                        transactionId = state.transactionId,
+                        type = entityType.name,
+                        amount = validAmount,
+                        category = entityCategory.name,
+                        title = state.merchantName.trim(),
+                        description = state.description.trim(),
+                        date = extractedDate,
+                        time = extractedTime
+                    )
+                    _uiState.update { it.copy(isLoading = false, isUpdated = true) }
+                } catch (e: Exception) {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            formError = e.message ?: "Failed to update transaction"
+                        )
+                    }
+                }
+            }
+        } else if (dao != null && state.transactionId > 0L) {
             viewModelScope.launch {
                 _uiState.update { it.copy(isLoading = true) }
                 val (extractedDate, extractedTime) = if (state.rawDate.isNotEmpty() && state.rawTime.isNotEmpty()) {
@@ -290,8 +361,31 @@ class EditTransactionScreenViewModel(
         val state = _uiState.value
         if (state.isLoading) return
 
+        val remoteRepo = supabaseRepository
         val dao = transactionDao
-        if (dao != null && state.transactionId > 0L) {
+        if (remoteRepo != null && state.transactionId > 0L) {
+            viewModelScope.launch {
+                _uiState.update { it.copy(isLoading = true, formError = null) }
+                try {
+                    remoteRepo.deleteTransaction(state.transactionId)
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            showDeleteConfirmation = false,
+                            isDeleted = true
+                        )
+                    }
+                } catch (e: Exception) {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            showDeleteConfirmation = false,
+                            formError = e.message ?: "Failed to delete transaction"
+                        )
+                    }
+                }
+            }
+        } else if (dao != null && state.transactionId > 0L) {
             viewModelScope.launch {
                 _uiState.update { it.copy(isLoading = true) }
                 val toDelete = loadedTransaction ?: dao.getTransactionById(state.transactionId)
@@ -367,7 +461,17 @@ class EditTransactionScreenViewModel(
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
                 val savedStateHandle = extras.createSavedStateHandle()
-                return EditTransactionScreenViewModel(savedStateHandle, dao) as T
+                return EditTransactionScreenViewModel(savedStateHandle, transactionDao = dao) as T
+            }
+        }
+
+        fun provideSupabaseFactory(
+            repository: SupabaseTransactionRepository
+        ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
+                val savedStateHandle = extras.createSavedStateHandle()
+                return EditTransactionScreenViewModel(savedStateHandle, supabaseRepository = repository) as T
             }
         }
     }

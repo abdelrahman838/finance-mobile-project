@@ -10,6 +10,7 @@ import com.example.mobilefinance.data.local.dao.TransactionDao
 import com.example.mobilefinance.data.local.entity.Transaction
 import com.example.mobilefinance.data.local.entity.TransactionCategory as EntityCategory
 import com.example.mobilefinance.data.local.entity.TransactionType as EntityType
+import com.example.mobilefinance.data.remote.SupabaseTransactionRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -66,7 +67,8 @@ data class AddTransactionUiState(
 
 class AddTransactionViewModel(
     private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
-    private val transactionDao: TransactionDao? = null
+    private val transactionDao: TransactionDao? = null,
+    private val supabaseRepository: SupabaseTransactionRepository? = null
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddTransactionUiState())
@@ -207,9 +209,42 @@ class AddTransactionViewModel(
         }
 
         val validAmount = amountVal ?: return
+        val remoteRepo = supabaseRepository
         val dao = transactionDao
 
-        if (dao != null) {
+        if (remoteRepo != null) {
+            viewModelScope.launch {
+                _uiState.update { it.copy(isLoading = true, formError = null) }
+                try {
+                    val (extractedDate, extractedTime) = if (state.rawDate.isNotEmpty() && state.rawTime.isNotEmpty()) {
+                        Pair(state.rawDate, state.rawTime)
+                    } else {
+                        splitDisplayDateTime(state.dateTime)
+                    }
+
+                    val entityType = if (state.isExpense) EntityType.EXPENSE else EntityType.INCOME
+                    val entityCategory = mapUiCategoryToEntity(state.selectedCategory)
+
+                    remoteRepo.insertTransaction(
+                        type = entityType.name,
+                        amount = validAmount,
+                        category = entityCategory.name,
+                        title = state.merchantName.trim(),
+                        description = state.description.trim(),
+                        date = extractedDate,
+                        time = extractedTime
+                    )
+                    _uiState.update { it.copy(isLoading = false, isSaved = true) }
+                } catch (e: Exception) {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            formError = e.message ?: "Failed to save transaction"
+                        )
+                    }
+                }
+            }
+        } else if (dao != null) {
             viewModelScope.launch {
                 _uiState.update { it.copy(isLoading = true, formError = null) }
                 try {
@@ -279,7 +314,16 @@ class AddTransactionViewModel(
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
                     val savedStateHandle = extras.createSavedStateHandle()
-                    return AddTransactionViewModel(savedStateHandle, dao) as T
+                    return AddTransactionViewModel(savedStateHandle, transactionDao = dao) as T
+                }
+            }
+
+        fun provideSupabaseFactory(repository: SupabaseTransactionRepository): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
+                    val savedStateHandle = extras.createSavedStateHandle()
+                    return AddTransactionViewModel(savedStateHandle, supabaseRepository = repository) as T
                 }
             }
     }

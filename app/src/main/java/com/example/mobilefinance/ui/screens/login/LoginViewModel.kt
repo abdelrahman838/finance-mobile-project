@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.mobilefinance.data.local.dao.UserDao
+import com.example.mobilefinance.data.remote.SupabaseAuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,13 +20,13 @@ data class LoginUiState(
     val passwordError: String? = null,
     val formError: String? = null,
     val isLoading: Boolean = false,
-    val loggedInUserId: Long? = null
+    val loggedInUserId: String? = null
 ) {
     val isEmailValid: Boolean
         get() = Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()
 }
 
-class LoginViewModel(private val userDao: UserDao) : ViewModel() {
+class LoginViewModel(private val authRepository: SupabaseAuthRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
@@ -61,19 +61,21 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
 
         _uiState.update { it.copy(isLoading = true, formError = null) }
         viewModelScope.launch {
-            val user = try {
-                userDao.login(normalizeEmail(state.email), PasswordHasher.hash(state.password))
+            try {
+                val userId = authRepository.signIn(normalizeEmail(state.email), state.password)
+                _uiState.update { it.copy(isLoading = false, loggedInUserId = userId) }
             } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, formError = "Something went wrong. Please try again.") }
-                return@launch
-            }
-
-            _uiState.update {
-                if (user == null) {
-                    it.copy(isLoading = false, formError = "Incorrect email or password")
-                } else {
-                    it.copy(isLoading = false, loggedInUserId = user.userId)
+                val msg = e.message.orEmpty()
+                val friendly = when {
+                    msg.contains("Invalid login credentials", ignoreCase = true) ->
+                        "Incorrect email or password"
+                    msg.contains("Email not confirmed", ignoreCase = true) ->
+                        "Please confirm your email address first"
+                    msg.contains("SUPABASE_URL", ignoreCase = true) ->
+                        "Supabase is not configured yet in local.properties"
+                    else -> "Login failed. Please check your connection and try again."
                 }
+                _uiState.update { it.copy(isLoading = false, formError = friendly) }
             }
         }
     }
@@ -83,8 +85,8 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
     }
 
     companion object {
-        fun provideFactory(userDao: UserDao): ViewModelProvider.Factory = viewModelFactory {
-            initializer { LoginViewModel(userDao) }
+        fun provideFactory(authRepository: SupabaseAuthRepository): ViewModelProvider.Factory = viewModelFactory {
+            initializer { LoginViewModel(authRepository) }
         }
     }
 }

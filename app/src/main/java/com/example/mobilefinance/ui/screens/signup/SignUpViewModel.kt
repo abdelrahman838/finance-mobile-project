@@ -1,15 +1,12 @@
 package com.example.mobilefinance.ui.screens.signup
 
-import android.database.sqlite.SQLiteConstraintException
 import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.mobilefinance.data.local.dao.UserDao
-import com.example.mobilefinance.data.local.entity.User
-import com.example.mobilefinance.ui.screens.login.PasswordHasher
+import com.example.mobilefinance.data.remote.SupabaseAuthRepository
 import com.example.mobilefinance.ui.screens.login.normalizeEmail
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -38,7 +35,7 @@ data class SignUpUiState(
         get() = fullName.trim().length >= 2
 }
 
-class SignUpViewModel(private val userDao: UserDao) : ViewModel() {
+class SignUpViewModel(private val authRepository: SupabaseAuthRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SignUpUiState())
     val uiState: StateFlow<SignUpUiState> = _uiState.asStateFlow()
@@ -99,28 +96,30 @@ class SignUpViewModel(private val userDao: UserDao) : ViewModel() {
 
         _uiState.update { it.copy(isLoading = true, formError = null) }
         viewModelScope.launch {
-            val username = normalizeEmail(s.email)
+            val email = normalizeEmail(s.email)
             try {
-                if (userDao.isUsernameTaken(username)) {
+                authRepository.signUp(
+                    fullName = s.fullName.trim(),
+                    email = email,
+                    password = s.password
+                )
+            } catch (e: Exception) {
+                val msg = e.message.orEmpty()
+                if (msg.contains("already registered", ignoreCase = true) ||
+                    msg.contains("already exists", ignoreCase = true)
+                ) {
                     _uiState.update {
                         it.copy(isLoading = false, emailError = "An account with this email already exists")
                     }
-                    return@launch
+                } else if (msg.contains("SUPABASE_URL", ignoreCase = true)) {
+                    _uiState.update {
+                        it.copy(isLoading = false, formError = "Supabase is not configured yet in local.properties")
+                    }
+                } else {
+                    _uiState.update {
+                        it.copy(isLoading = false, formError = "Sign up failed. Please check your connection and try again.")
+                    }
                 }
-                userDao.registerUser(
-                    User(
-                        name = s.fullName.trim(),
-                        username = username,
-                        hashedPassword = PasswordHasher.hash(s.password)
-                    )
-                )
-            } catch (e: SQLiteConstraintException) {
-                _uiState.update {
-                    it.copy(isLoading = false, emailError = "An account with this email already exists")
-                }
-                return@launch
-            } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, formError = "Something went wrong. Please try again.") }
                 return@launch
             }
 
@@ -133,8 +132,8 @@ class SignUpViewModel(private val userDao: UserDao) : ViewModel() {
     }
 
     companion object {
-        fun provideFactory(userDao: UserDao): ViewModelProvider.Factory = viewModelFactory {
-            initializer { SignUpViewModel(userDao) }
+        fun provideFactory(authRepository: SupabaseAuthRepository): ViewModelProvider.Factory = viewModelFactory {
+            initializer { SignUpViewModel(authRepository) }
         }
     }
 }

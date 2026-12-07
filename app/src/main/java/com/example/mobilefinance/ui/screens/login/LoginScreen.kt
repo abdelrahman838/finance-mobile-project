@@ -36,7 +36,7 @@ import com.example.mobilefinance.ui.theme.MobileFinanceTheme
 @Composable
 fun LoginRoute(
     viewModel: LoginViewModel,
-    onLoginSuccess: (userId: Long) -> Unit,
+    onLoginSuccess: (userId: String) -> Unit,
     onCreateAccount: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
