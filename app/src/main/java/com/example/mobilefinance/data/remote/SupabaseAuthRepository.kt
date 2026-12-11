@@ -8,11 +8,14 @@ import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-class SupabaseAuthRepository(
-    private val client: SupabaseClient = SupabaseClientProvider.client
+open class SupabaseAuthRepository(
+    clientProvider: () -> SupabaseClient = { SupabaseClientProvider.client }
 ) {
+    constructor(client: SupabaseClient) : this({ client })
 
-    suspend fun signIn(email: String, password: String): String {
+    private val client: SupabaseClient by lazy(clientProvider)
+
+    open suspend fun signIn(email: String, password: String): String {
         client.auth.signInWith(Email) {
             this.email = email
             this.password = password
@@ -21,7 +24,7 @@ class SupabaseAuthRepository(
             ?: error("Signed in, but user session was not available.")
     }
 
-    suspend fun signUp(fullName: String, email: String, password: String) {
+    open suspend fun signUp(fullName: String, email: String, password: String) {
         client.auth.signUpWith(Email) {
             this.email = email
             this.password = password
@@ -31,13 +34,13 @@ class SupabaseAuthRepository(
         }
     }
 
-    suspend fun signOut() {
+    open suspend fun signOut() {
         client.auth.signOut()
     }
 
-    fun currentUserId(): String? = client.auth.currentUserOrNull()?.id
+    open fun currentUserId(): String? = client.auth.currentUserOrNull()?.id
 
-    suspend fun getCurrentProfile(): ProfileDto? {
+    open suspend fun getCurrentProfile(): ProfileDto? {
         val uid = currentUserId() ?: return null
         return client.postgrest["profiles"]
             .select {
