@@ -75,13 +75,14 @@ private fun RefreshOnResume(onRefresh: suspend () -> Unit) {
 }
 
 @Composable
-fun AppNavigation() {
-    val navController = rememberNavController()
-    val authRepository = remember { SupabaseAuthRepository() }
-    val transactionRepository = remember { SupabaseTransactionRepository() }
-    val dashboardRepository = remember {
+fun AppNavigation(
+    authRepository: SupabaseAuthRepository = remember { SupabaseAuthRepository() },
+    transactionRepository: SupabaseTransactionRepository = remember { SupabaseTransactionRepository() },
+    dashboardRepository: SupabaseDashboardRepository = remember(transactionRepository, authRepository) {
         SupabaseDashboardRepository(transactionRepository, authRepository)
     }
+) {
+    val navController = rememberNavController()
 
     NavHost(navController = navController, startDestination = Routes.LOGIN) {
 
