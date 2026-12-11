@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -460,7 +461,9 @@ fun MerchantInputField(
                         fontWeight = FontWeight.Medium
                     ),
                     singleLine = true,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("add_merchant_input")
                 )
             }
         }
@@ -532,7 +535,9 @@ fun AmountInputField(
                     ),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("add_amount_input")
                 )
 
                 Surface(
@@ -753,7 +758,9 @@ fun DescriptionField(
                         fontWeight = FontWeight.Medium
                     ),
                     singleLine = true,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("add_description_input")
                 )
 
                 if (description.isNotEmpty()) {

@@ -75,10 +75,12 @@ class AddTransactionViewModel(
     val uiState: StateFlow<AddTransactionUiState> = _uiState.asStateFlow()
 
     init {
-        val userId = savedStateHandle.get<Long>("userId")
-            ?: savedStateHandle.get<Int>("userId")?.toLong()
-            ?: savedStateHandle.get<String>("userId")?.toLongOrNull()
-            ?: 1L
+        val userId = when (val rawUserId = savedStateHandle.get<Any>("userId")) {
+            is Long -> rawUserId
+            is Int -> rawUserId.toLong()
+            is String -> rawUserId.toLongOrNull()
+            else -> null
+        } ?: 1L
 
         _uiState.update { it.copy(userId = userId) }
         initDefaultDateTime()

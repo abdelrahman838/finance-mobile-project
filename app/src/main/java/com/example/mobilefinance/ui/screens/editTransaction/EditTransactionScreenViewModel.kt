@@ -82,9 +82,12 @@ class EditTransactionScreenViewModel(
 
     init {
         // Read transactionId passed via Navigation argument (Long, Int, or String)
-        val transactionId = savedStateHandle.get<Long>("transactionId")
-            ?: savedStateHandle.get<Int>("transactionId")?.toLong()
-            ?: savedStateHandle.get<String>("transactionId")?.toLongOrNull()
+        val transactionId = when (val rawId = savedStateHandle.get<Any>("transactionId")) {
+            is Long -> rawId
+            is Int -> rawId.toLong()
+            is String -> rawId.toLongOrNull()
+            else -> null
+        }
 
         if (transactionId != null && transactionId > 0L) {
             loadTransactionById(transactionId)
