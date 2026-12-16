@@ -5,6 +5,7 @@ import '../../data/goal_repository.dart';
 import '../format.dart';
 import '../goal_style.dart';
 import '../theme/app_theme.dart';
+import '../widgets/status_bar_icons.dart';
 import '../widgets/amount_field.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/form_field_box.dart';
@@ -127,102 +128,105 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppDimens.screenPadding,
-            vertical: 12,
-          ),
-          children: [
-            GoalsTopBar(
-              title: _isEditing ? 'Edit Goal' : 'New Goal',
-              onBack: () => Navigator.maybePop(context),
+      body: StatusBarIcons(
+        light: false,
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimens.screenPadding,
+              vertical: 12,
             ),
-            const SizedBox(height: AppDimens.fieldGap),
-            GoalPreviewCard(
-              title: _title.text,
-              subtitle: _previewSubtitle,
-              targetAmount: parseAmount(_amount.text),
-              iconKey: _icon,
-            ),
-            const SizedBox(height: AppDimens.fieldGap),
-            BorderedTextField(
-              label: 'Goal title',
-              controller: _title,
-              icon: Icons.flag_outlined,
-              hint: 'e.g. New laptop',
-              maxLength: maxGoalTitleLength,
-              errorText: _titleError,
-              onChanged: (_) => setState(() {}),
-              fieldKey: const ValueKey('goal_title_input'),
-            ),
-            const SizedBox(height: AppDimens.fieldGap),
-            AmountField(
-              label: 'Target amount',
-              controller: _amount,
-              errorText: _amountError,
-              onChanged: (_) => setState(() {}),
-              fieldKey: const ValueKey('goal_amount_input'),
-            ),
-            if (widget.goal case final goal?) ...[
-              const SizedBox(height: AppDimens.labelGap),
-              Padding(
-                padding: const EdgeInsets.only(left: 4),
-                child: Text(
-                  'Saved so far: ${formatMoney(goal.currentAmount)}. '
-                  'Use Add money or Withdraw to change it.',
-                  style: AppText.rowSubtitle,
-                ),
+            children: [
+              GoalsTopBar(
+                title: _isEditing ? 'Edit Goal' : 'New Goal',
+                onBack: () => Navigator.maybePop(context),
               ),
+              const SizedBox(height: AppDimens.fieldGap),
+              GoalPreviewCard(
+                title: _title.text,
+                subtitle: _previewSubtitle,
+                targetAmount: parseAmount(_amount.text),
+                iconKey: _icon,
+              ),
+              const SizedBox(height: AppDimens.fieldGap),
+              BorderedTextField(
+                label: 'Goal title',
+                controller: _title,
+                icon: Icons.flag_outlined,
+                hint: 'e.g. New laptop',
+                maxLength: maxGoalTitleLength,
+                errorText: _titleError,
+                onChanged: (_) => setState(() {}),
+                fieldKey: const ValueKey('goal_title_input'),
+              ),
+              const SizedBox(height: AppDimens.fieldGap),
+              AmountField(
+                label: 'Target amount',
+                controller: _amount,
+                errorText: _amountError,
+                onChanged: (_) => setState(() {}),
+                fieldKey: const ValueKey('goal_amount_input'),
+              ),
+              if (widget.goal case final goal?) ...[
+                const SizedBox(height: AppDimens.labelGap),
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: Text(
+                    'Saved so far: ${formatMoney(goal.currentAmount)}. '
+                    'Use Add money or Withdraw to change it.',
+                    style: AppText.rowSubtitle,
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppDimens.fieldGap),
+              GoalIconPicker(
+                selected: _icon,
+                onSelected: (key) => setState(() {
+                  _icon = key;
+                }),
+              ),
+              const SizedBox(height: AppDimens.fieldGap),
+              GoalColorPicker(
+                selected: _color,
+                onSelected: (hex) => setState(() {
+                  _color = hex;
+                }),
+              ),
+              const SizedBox(height: AppDimens.fieldGap),
+              GoalCategoryPicker(
+                selected: _category,
+                onSelected: (category) => setState(() {
+                  _category = category;
+                }),
+              ),
+              const SizedBox(height: AppDimens.fieldGap),
+              GoalDeadlineField(
+                deadline: _deadline,
+                errorText: _deadlineError,
+                onChanged: (date) => setState(() {
+                  _deadline = date;
+                }),
+              ),
+              const SizedBox(height: AppDimens.fieldGap),
+              BorderedTextField(
+                label: 'Description (optional)',
+                controller: _description,
+                icon: Icons.edit_outlined,
+                hint: 'What is it for?',
+                showClear: true,
+                textInputAction: TextInputAction.done,
+              ),
+              const SizedBox(height: AppDimens.fieldGap),
+              PrimaryButton(
+                key: const ValueKey('save_goal_button'),
+                label: 'Save Goal',
+                icon: Icons.check,
+                isLoading: _saving,
+                onPressed: _save,
+              ),
+              const SizedBox(height: 24),
             ],
-            const SizedBox(height: AppDimens.fieldGap),
-            GoalIconPicker(
-              selected: _icon,
-              onSelected: (key) => setState(() {
-                _icon = key;
-              }),
-            ),
-            const SizedBox(height: AppDimens.fieldGap),
-            GoalColorPicker(
-              selected: _color,
-              onSelected: (hex) => setState(() {
-                _color = hex;
-              }),
-            ),
-            const SizedBox(height: AppDimens.fieldGap),
-            GoalCategoryPicker(
-              selected: _category,
-              onSelected: (category) => setState(() {
-                _category = category;
-              }),
-            ),
-            const SizedBox(height: AppDimens.fieldGap),
-            GoalDeadlineField(
-              deadline: _deadline,
-              errorText: _deadlineError,
-              onChanged: (date) => setState(() {
-                _deadline = date;
-              }),
-            ),
-            const SizedBox(height: AppDimens.fieldGap),
-            BorderedTextField(
-              label: 'Description (optional)',
-              controller: _description,
-              icon: Icons.edit_outlined,
-              hint: 'What is it for?',
-              showClear: true,
-              textInputAction: TextInputAction.done,
-            ),
-            const SizedBox(height: AppDimens.fieldGap),
-            PrimaryButton(
-              key: const ValueKey('save_goal_button'),
-              label: 'Save Goal',
-              icon: Icons.check,
-              isLoading: _saving,
-              onPressed: _save,
-            ),
-            const SizedBox(height: 24),
-          ],
+          ),
         ),
       ),
     );

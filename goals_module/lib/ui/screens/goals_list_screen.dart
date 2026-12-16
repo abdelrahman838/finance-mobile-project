@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/goal.dart';
 import '../../data/goal_repository.dart';
 import '../theme/app_theme.dart';
+import '../widgets/status_bar_icons.dart';
 import '../widgets/add_goal_fab.dart';
 import '../widgets/state_views.dart';
 import 'goal_details_screen.dart';
@@ -49,51 +50,54 @@ class _GoalsListScreenState extends State<GoalsListScreen> {
     return Scaffold(
       floatingActionButton: AddGoalFab(onPressed: _createGoal),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      body: FutureBuilder<_GoalsData>(
-        future: _data,
-        builder: (context, snapshot) {
-          final data = snapshot.connectionState == ConnectionState.done
-              ? snapshot.data
-              : null;
-          final error = snapshot.connectionState == ConnectionState.done
-              ? snapshot.error
-              : null;
-          return RefreshIndicator(
-            onRefresh: _refresh,
-            color: AppColors.green700,
-            child: ListView(
-              key: const ValueKey('goals_list'),
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.paddingOf(context).bottom + 120,
+      body: StatusBarIcons(
+        light: true,
+        child: FutureBuilder<_GoalsData>(
+          future: _data,
+          builder: (context, snapshot) {
+            final data = snapshot.connectionState == ConnectionState.done
+                ? snapshot.data
+                : null;
+            final error = snapshot.connectionState == ConnectionState.done
+                ? snapshot.error
+                : null;
+            return RefreshIndicator(
+              onRefresh: _refresh,
+              color: AppColors.green700,
+              child: ListView(
+                key: const ValueKey('goals_list'),
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.paddingOf(context).bottom + 120,
+                ),
+                children: [
+                  GoalsHero(
+                    summary: data == null ? null : _summarize(data),
+                    onBack: _close,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDimens.screenPadding,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 28),
+                        const Text('Your goals', style: AppText.sectionTitle),
+                        const SizedBox(height: 16),
+                        if (error != null)
+                          ErrorBanner(error: error, onRetry: _refresh)
+                        else if (data == null)
+                          const _GoalsSkeleton()
+                        else
+                          GoalsCard(goals: data.goals, onGoalTap: _openGoal),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              children: [
-                GoalsHero(
-                  summary: data == null ? null : _summarize(data),
-                  onBack: _close,
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDimens.screenPadding,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 28),
-                      const Text('Your goals', style: AppText.sectionTitle),
-                      const SizedBox(height: 16),
-                      if (error != null)
-                        ErrorBanner(error: error, onRetry: _refresh)
-                      else if (data == null)
-                        const _GoalsSkeleton()
-                      else
-                        GoalsCard(goals: data.goals, onGoalTap: _openGoal),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

@@ -5,6 +5,7 @@ import '../../data/goal_repository.dart';
 import '../../data/goal_transaction.dart';
 import '../format.dart';
 import '../theme/app_theme.dart';
+import '../widgets/status_bar_icons.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/state_views.dart';
 import 'goal_details/goal_details_hero.dart';
@@ -174,62 +175,65 @@ class _GoalDetailsScreenState extends State<GoalDetailsScreen> {
   Widget build(BuildContext context) {
     final historyError = _historyError;
     return Scaffold(
-      body: ListView(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom + 32,
+      body: StatusBarIcons(
+        light: true,
+        child: ListView(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.paddingOf(context).bottom + 32,
+          ),
+          children: [
+            GoalDetailsHero(
+              goal: _goal,
+              onBack: () => Navigator.maybePop(context),
+              onMenu: _onMenu,
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppDimens.screenPadding,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 24),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: PrimaryButton(
+                          key: const ValueKey('add_money_button'),
+                          label: 'Add money',
+                          icon: Icons.add,
+                          onPressed: () => _moveMoney(MoneyAction.add),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: SecondaryButton(
+                          key: const ValueKey('withdraw_button'),
+                          label: 'Withdraw',
+                          icon: Icons.remove,
+                          onPressed: _goal.currentAmount > 0
+                              ? () => _moveMoney(MoneyAction.withdraw)
+                              : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 28),
+                  const Text('Details', style: AppText.sectionTitle),
+                  const SizedBox(height: 16),
+                  GoalInfoCard(goal: _goal),
+                  const SizedBox(height: 28),
+                  const Text('History', style: AppText.sectionTitle),
+                  const SizedBox(height: 16),
+                  if (historyError != null)
+                    ErrorBanner(error: historyError, onRetry: _loadExtras)
+                  else
+                    GoalHistoryCard(transactions: _history),
+                ],
+              ),
+            ),
+          ],
         ),
-        children: [
-          GoalDetailsHero(
-            goal: _goal,
-            onBack: () => Navigator.maybePop(context),
-            onMenu: _onMenu,
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppDimens.screenPadding,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 24),
-                Row(
-                  children: [
-                    Expanded(
-                      child: PrimaryButton(
-                        key: const ValueKey('add_money_button'),
-                        label: 'Add money',
-                        icon: Icons.add,
-                        onPressed: () => _moveMoney(MoneyAction.add),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: SecondaryButton(
-                        key: const ValueKey('withdraw_button'),
-                        label: 'Withdraw',
-                        icon: Icons.remove,
-                        onPressed: _goal.currentAmount > 0
-                            ? () => _moveMoney(MoneyAction.withdraw)
-                            : null,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 28),
-                const Text('Details', style: AppText.sectionTitle),
-                const SizedBox(height: 16),
-                GoalInfoCard(goal: _goal),
-                const SizedBox(height: 28),
-                const Text('History', style: AppText.sectionTitle),
-                const SizedBox(height: 16),
-                if (historyError != null)
-                  ErrorBanner(error: historyError, onRetry: _loadExtras)
-                else
-                  GoalHistoryCard(transactions: _history),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
