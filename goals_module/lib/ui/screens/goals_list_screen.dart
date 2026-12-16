@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/goal.dart';
 import '../../data/goal_repository.dart';
 import '../theme/app_theme.dart';
+import '../widgets/add_goal_fab.dart';
 import '../widgets/state_views.dart';
 import 'goals_list/goal_row.dart';
 import 'goals_list/goals_hero.dart';
@@ -42,6 +43,8 @@ class _GoalsListScreenState extends State<GoalsListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      floatingActionButton: AddGoalFab(onPressed: _createGoal),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       body: FutureBuilder<_GoalsData>(
         future: _data,
         builder: (context, snapshot) {
@@ -92,6 +95,8 @@ class _GoalsListScreenState extends State<GoalsListScreen> {
   }
 
   void _openGoal(Goal goal) {}
+
+  void _createGoal() {}
 
   static GoalsSummary _summarize(_GoalsData data) {
     final goals = data.goals;
