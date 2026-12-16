@@ -15,11 +15,15 @@ import 'goal_form/goal_form_validation.dart';
 import 'goal_form/goal_pickers.dart';
 import 'goal_form/goal_preview_card.dart';
 
-/// Creates a goal. Pops with the saved [Goal], or null when cancelled.
+/// Creates a goal, or edits [goal] when given. Pops with the saved [Goal],
+/// or null when cancelled.
 class GoalFormScreen extends StatefulWidget {
-  const GoalFormScreen({super.key, required this.repository});
+  const GoalFormScreen({super.key, required this.repository, this.goal});
 
   final GoalRepository repository;
+
+  /// The goal to edit; null to create a new one.
+  final Goal? goal;
 
   @override
   State<GoalFormScreen> createState() => _GoalFormScreenState();
@@ -39,6 +43,22 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   bool _submitted = false;
   bool _saving = false;
 
+  bool get _isEditing => widget.goal != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final goal = widget.goal;
+    if (goal == null) return;
+    _title.text = goal.title;
+    _amount.text = amountText(goal.targetAmount);
+    _description.text = goal.description;
+    _icon = goalIconStyle(goal.icon).key;
+    _color = goal.color ?? goalColorHexes.first;
+    _category = goal.category;
+    _deadline = goal.deadline;
+  }
+
   @override
   void dispose() {
     _title.dispose();
@@ -51,12 +71,14 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
 
   String? get _amountError => _submitted ? validateAmount(_amount.text) : null;
 
-  String? get _deadlineError => _submitted ? validateDeadline(_deadline) : null;
+  String? get _deadlineError => _submitted
+      ? validateDeadline(_deadline, original: widget.goal?.deadline)
+      : null;
 
   bool get _isValid =>
       validateGoalTitle(_title.text) == null &&
       validateAmount(_amount.text) == null &&
-      validateDeadline(_deadline) == null;
+      validateDeadline(_deadline, original: widget.goal?.deadline) == null;
 
   Future<void> _save() async {
     FocusScope.of(context).unfocus();
@@ -79,7 +101,10 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
       _saving = true;
     });
     try {
-      final saved = await widget.repository.createGoal(draft);
+      final goal = widget.goal;
+      final saved = goal == null
+          ? await widget.repository.createGoal(draft)
+          : await widget.repository.updateGoal(goal.id, draft);
       if (mounted) Navigator.pop(context, saved);
     } catch (error) {
       if (!mounted) return;
@@ -110,7 +135,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
           ),
           children: [
             GoalsTopBar(
-              title: 'New Goal',
+              title: _isEditing ? 'Edit Goal' : 'New Goal',
               onBack: () => Navigator.maybePop(context),
             ),
             const SizedBox(height: AppDimens.fieldGap),
@@ -139,6 +164,17 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
               onChanged: (_) => setState(() {}),
               fieldKey: const ValueKey('goal_amount_input'),
             ),
+            if (widget.goal case final goal?) ...[
+              const SizedBox(height: AppDimens.labelGap),
+              Padding(
+                padding: const EdgeInsets.only(left: 4),
+                child: Text(
+                  'Saved so far: ${formatMoney(goal.currentAmount)}. '
+                  'Use Add money or Withdraw to change it.',
+                  style: AppText.rowSubtitle,
+                ),
+              ),
+            ],
             const SizedBox(height: AppDimens.fieldGap),
             GoalIconPicker(
               selected: _icon,
@@ -191,4 +227,12 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
       ),
     );
   }
+}
+
+/// `1200` or `12.5`: an amount as the user would type it.
+String amountText(double amount) {
+  final fixed = amount.toStringAsFixed(2);
+  if (fixed.endsWith('.00')) return fixed.substring(0, fixed.length - 3);
+  if (fixed.endsWith('0')) return fixed.substring(0, fixed.length - 1);
+  return fixed;
 }
