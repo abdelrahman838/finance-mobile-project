@@ -6,6 +6,7 @@ import '../../data/goal_repository.dart';
 import '../theme/app_theme.dart';
 import '../widgets/add_goal_fab.dart';
 import '../widgets/state_views.dart';
+import 'goal_details_screen.dart';
 import 'goal_form_screen.dart';
 import 'goals_list/goal_row.dart';
 import 'goals_list/goals_hero.dart';
@@ -97,7 +98,16 @@ class _GoalsListScreenState extends State<GoalsListScreen> {
     );
   }
 
-  void _openGoal(Goal goal) {}
+  Future<void> _openGoal(Goal goal) async {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            GoalDetailsScreen(repository: widget.repository, goal: goal),
+      ),
+    );
+    if (mounted) await _refresh();
+  }
 
   Future<void> _createGoal() async {
     final created = await Navigator.push<Goal>(
