@@ -1,5 +1,6 @@
 package com.example.mobilefinance.ui.navigation
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -34,6 +36,7 @@ import com.example.mobilefinance.ui.screens.dashboard.DashboardTab
 import com.example.mobilefinance.ui.screens.dashboard.DashboardViewModel
 import com.example.mobilefinance.ui.screens.editTransaction.EditTransactionRoute
 import com.example.mobilefinance.ui.screens.editTransaction.EditTransactionScreenViewModel
+import com.example.mobilefinance.ui.screens.goals.GoalsActivity
 import com.example.mobilefinance.ui.screens.login.LoginRoute
 import com.example.mobilefinance.ui.screens.login.LoginViewModel
 import com.example.mobilefinance.ui.screens.signup.SignUpRoute
@@ -150,13 +153,19 @@ fun AppNavigation(
                 dashboardRepository.refresh()
             }
 
+            val context = LocalContext.current
             DashboardRoute(
                 viewModel = dashboardViewModel,
                 onAddTransaction = { navController.navigate(Routes.addTransaction(userId)) },
                 onSeeAllTransactions = { navController.navigate(Routes.transactions(userId)) },
                 onTransactionClick = { id -> navController.navigate(Routes.editTransaction(id)) },
                 onTabSelected = { tab ->
-                    if (tab == DashboardTab.SMARTTOY) navController.navigate(Routes.ASSISTANT)
+                    when (tab) {
+                        DashboardTab.SMARTTOY -> navController.navigate(Routes.ASSISTANT)
+                        DashboardTab.GOALS ->
+                            context.startActivity(Intent(context, GoalsActivity::class.java))
+                        else -> Unit
+                    }
                 }
             )
         }

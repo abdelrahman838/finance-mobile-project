@@ -101,7 +101,7 @@ private val CardDark = Color(0xFF262E29)
 private val BarDark = Color(0xFF3A423D)
 private val OnDarkMuted = Color(0xFF8A938D)
 
-enum class DashboardTab { HOME, STATS, SMARTTOY, PROFILE }
+enum class DashboardTab { HOME, GOALS, STATS, SMARTTOY, PROFILE }
 
 @Composable
 fun DashboardRoute(
@@ -630,9 +630,11 @@ private fun DashboardBottomBar(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 BottomBarItem(Icons.Outlined.Home, "Home", selected = true) { onTabSelected(DashboardTab.HOME) }
+                BottomBarItem(Icons.Outlined.Savings, "Goals") { onTabSelected(DashboardTab.GOALS) }
                 // BottomBarItem(Icons.Outlined.PieChart, "Statistics") { onTabSelected(DashboardTab.STATS) }
                 Spacer(Modifier.weight(1f))
-                BottomBarItem(Icons.Outlined.SmartToy, "SmartToy") { onTabSelected(DashboardTab.SMARTTOY) }
+                // Twice as wide as the others, to keep the gap centered under the add button
+                BottomBarItem(Icons.Outlined.SmartToy, "SmartToy", weight = 2f) { onTabSelected(DashboardTab.SMARTTOY) }
                 // BottomBarItem(Icons.Outlined.PersonOutline, "Profile") { onTabSelected(DashboardTab.PROFILE) }
             }
         }
@@ -660,11 +662,12 @@ private fun RowScope.BottomBarItem(
     icon: ImageVector,
     contentDescription: String,
     selected: Boolean = false,
+    weight: Float = 1f,
     onClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
-            .weight(1f)
+            .weight(weight)
             .fillMaxHeight()
             .clickableNoRipple(onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
