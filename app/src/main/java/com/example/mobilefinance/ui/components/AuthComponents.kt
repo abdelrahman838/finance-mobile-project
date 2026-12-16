@@ -37,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -126,7 +127,9 @@ fun AuthTextField(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("auth_field_${label.lowercase().replace(' ', '_')}"),
             singleLine = true,
             shape = FieldShape,
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = Ink),
@@ -163,7 +166,9 @@ fun AuthPasswordField(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("auth_field_${label.lowercase().replace(' ', '_')}"),
             singleLine = true,
             shape = FieldShape,
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = Ink),

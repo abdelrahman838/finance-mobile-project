@@ -80,14 +80,15 @@ private fun RefreshOnResume(onRefresh: suspend () -> Unit) {
 }
 
 @Composable
-fun AppNavigation() {
-    val navController = rememberNavController()
-    val authRepository = remember { SupabaseAuthRepository() }
-    val transactionRepository = remember { SupabaseTransactionRepository() }
-    val goalRepository = remember { SupabaseGoalRepository(transactionRepository = transactionRepository) }
-    val dashboardRepository = remember {
+fun AppNavigation(
+    authRepository: SupabaseAuthRepository = remember { SupabaseAuthRepository() },
+    transactionRepository: SupabaseTransactionRepository = remember { SupabaseTransactionRepository() },
+    dashboardRepository: SupabaseDashboardRepository = remember(transactionRepository, authRepository) {
         SupabaseDashboardRepository(transactionRepository, authRepository)
-    }
+    },
+    goalRepository: SupabaseGoalRepository? = null
+) {
+    val navController = rememberNavController()
 
     NavHost(navController = navController, startDestination = Routes.LOGIN) {
 
@@ -161,8 +162,11 @@ fun AppNavigation() {
         }
 
         composable(Routes.ASSISTANT) {
+            val goals = remember(goalRepository, transactionRepository) {
+                goalRepository ?: SupabaseGoalRepository(transactionRepository = transactionRepository)
+            }
             val assistantViewModel: AssistantViewModel = viewModel(
-                factory = AssistantViewModel.provideFactory(transactionRepository, goalRepository)
+                factory = AssistantViewModel.provideFactory(transactionRepository, goals)
             )
             AssistantRoute(
                 viewModel = assistantViewModel,

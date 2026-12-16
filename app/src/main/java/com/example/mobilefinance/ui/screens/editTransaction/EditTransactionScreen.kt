@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.mobilefinance.ui.theme.*
 
@@ -521,7 +522,9 @@ fun AmountInputField(
                     ),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("edit_amount_input")
                 )
 
                 Surface(
@@ -752,7 +755,9 @@ fun DescriptionField(
                         fontWeight = FontWeight.Medium
                     ),
                     singleLine = true,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("edit_description_input")
                 )
 
                 // Only show the clear 'X' if there is text to clear

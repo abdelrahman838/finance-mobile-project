@@ -16,11 +16,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlin.math.abs
 
-class SupabaseTransactionRepository(
-    private val client: SupabaseClient = SupabaseClientProvider.client
+open class SupabaseTransactionRepository(
+    clientProvider: () -> SupabaseClient = { SupabaseClientProvider.client }
 ) : TransactionRepository {
+    constructor(client: SupabaseClient) : this({ client })
 
-    private val transactionsState = MutableStateFlow<List<TransactionDto>>(emptyList())
+    private val client: SupabaseClient by lazy(clientProvider)
+
+    protected val transactionsState = MutableStateFlow<List<TransactionDto>>(emptyList())
 
     override fun observeTransactions(): Flow<List<TransactionItem>> =
         transactionsState.map { list -> list.map { it.toTransactionItem() } }
@@ -28,10 +31,10 @@ class SupabaseTransactionRepository(
     override fun observeTransactionsForUser(userId: Int): Flow<List<TransactionItem>> =
         observeTransactions()
 
-    fun observeTransactionsForCurrentUser(): Flow<List<TransactionItem>> =
+    open fun observeTransactionsForCurrentUser(): Flow<List<TransactionItem>> =
         observeTransactions()
 
-    suspend fun refresh(): List<TransactionDto> {
+    open suspend fun refresh(): List<TransactionDto> {
         val uid = client.auth.currentUserOrNull()?.id ?: run {
             transactionsState.value = emptyList()
             return emptyList()
@@ -48,7 +51,7 @@ class SupabaseTransactionRepository(
         return rows
     }
 
-    suspend fun getTransactionById(transactionId: Long): TransactionDto? {
+    open suspend fun getTransactionById(transactionId: Long): TransactionDto? {
         return client.postgrest["transactions"]
             .select {
                 filter { eq("transaction_id", transactionId) }
@@ -58,7 +61,7 @@ class SupabaseTransactionRepository(
             .firstOrNull()
     }
 
-    suspend fun insertTransaction(
+    open suspend fun insertTransaction(
         type: String,
         amount: Double,
         category: String,
@@ -91,7 +94,7 @@ class SupabaseTransactionRepository(
         return created
     }
 
-    suspend fun updateTransaction(
+    open suspend fun updateTransaction(
         transactionId: Long,
         type: String,
         amount: Double,
@@ -121,7 +124,7 @@ class SupabaseTransactionRepository(
         return updated
     }
 
-    suspend fun deleteTransaction(transactionId: Long) {
+    open suspend fun deleteTransaction(transactionId: Long) {
         client.postgrest["transactions"]
             .delete {
                 filter { eq("transaction_id", transactionId) }
@@ -129,7 +132,7 @@ class SupabaseTransactionRepository(
         refresh()
     }
 
-    suspend fun getUserBalance(): Double {
+    open suspend fun getUserBalance(): Double {
         return client.postgrest.rpc("get_user_balance").decodeAs<Double>()
     }
 
