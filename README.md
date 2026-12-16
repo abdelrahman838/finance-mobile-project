@@ -54,7 +54,7 @@ The Goals feature is a Flutter module embedded in the Android app (add-to-app). 
 ```text
 finance-mobile-project/
 ├── app/                     # Kotlin host app (opens the Goals screen)
-├── goals_module/            # (to add) Flutter module
+├── goals_module/            # Flutter module
 │   ├── pubspec.yaml         # Flutter dependencies
 │   ├── lib/
 │   │   ├── main.dart        # Entry point: reads config from Kotlin, starts the UI
