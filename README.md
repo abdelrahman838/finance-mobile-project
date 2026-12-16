@@ -82,8 +82,21 @@ finance-mobile-project/
    ```bash
    git clone https://github.com/abdelrahman838/finance-mobile-project.git
    ```
-2. Open the project in Android Studio and let Gradle sync.
-3. Build and run on an emulator or device (API 24+):
+2. Add the Supabase keys to `local.properties` (never commit this file):
+   ```properties
+   SUPABASE_URL=...
+   SUPABASE_ANON_KEY=...
+   ```
+3. Install [Flutter](https://docs.flutter.dev/get-started/install) 3.50.3 or newer and build the Goals module. Repeat this whenever the code in `goals_module/` changes:
+   ```bash
+   cd goals_module
+   flutter pub get
+   flutter build aar --no-profile
+   cd ..
+   ```
+   If Gradle runs out of memory, set the environment variable `GRADLE_OPTS` to `-Dorg.gradle.jvmargs=-Xmx2g` and try again.
+4. Open the project in Android Studio and let Gradle sync.
+5. Build and run on an emulator or device (API 24+):
    ```bash
    ./gradlew assembleDebug
    ```

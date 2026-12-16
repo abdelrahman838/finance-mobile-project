@@ -20,6 +20,8 @@ val geminiModel = localProperties.getProperty("GEMINI_MODEL") ?: "gemini-3.5-fla
 android {
     namespace = "com.example.mobilefinance"
     compileSdk = 36
+    // Same NDK as Flutter. Without it, Flutter's debug symbols stay in the APK (1.4 GB)
+    ndkVersion = "28.2.13676358"
 
     defaultConfig {
         applicationId = "com.example.mobilefinance"
@@ -86,6 +88,8 @@ dependencies {
     implementation(libs.supabase.auth)
     implementation(libs.ktor.client.android)
     implementation(libs.kotlinx.serialization.json)
+    debugImplementation("com.example.goals_module:flutter_debug:1.0")
+    releaseImplementation("com.example.goals_module:flutter_release:1.0")
     testImplementation(libs.junit)
     testImplementation("androidx.test.ext:junit:1.2.1")
     testImplementation("androidx.test:core:1.6.1")
