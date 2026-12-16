@@ -42,6 +42,7 @@ class GoalsApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Goals',
+      debugShowCheckedModeBanner: false,
       theme: appTheme,
       home: GoalsListScreen(repository: repository),
     );
