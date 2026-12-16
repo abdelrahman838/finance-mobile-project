@@ -19,7 +19,7 @@ flutter test
 | Folder | Contents |
 |---|---|
 | `lib/data/` | Goal models, `GoalRepository` and its implementations |
-| `lib/bridge/` | (to add) MethodChannel to the Kotlin app |
+| `lib/bridge/` | MethodChannel to the Kotlin app |
 | `lib/ui/screens/` | One file per screen |
 | `lib/ui/widgets/` | Widgets shared between screens |
 | `lib/ui/theme/` | Colors and theme matching the Kotlin app |
