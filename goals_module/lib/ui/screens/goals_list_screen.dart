@@ -34,7 +34,9 @@ class _GoalsListScreenState extends State<GoalsListScreen> {
 
   Future<void> _refresh() {
     final next = _load();
-    setState(() => _data = next);
+    setState(() {
+      _data = next;
+    });
     return next.then((_) {}, onError: (Object _) {});
   }
 
