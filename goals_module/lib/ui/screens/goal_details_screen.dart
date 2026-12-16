@@ -111,7 +111,56 @@ class _GoalDetailsScreenState extends State<GoalDetailsScreen> {
         });
         _showMessage('Goal updated');
       case GoalMenuAction.delete:
-        break;
+        await _delete();
+    }
+  }
+
+  Future<void> _delete() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Delete “${_goal.title}”?'),
+        content: Text(
+          _goal.currentAmount > 0
+              ? '${formatMoney(_goal.currentAmount)} saved will be returned '
+                    'to your balance. Its history is kept.'
+              : 'This goal has no money saved. Its history is kept.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            style: TextButton.styleFrom(foregroundColor: AppColors.ink),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            key: const ValueKey('confirm_delete_button'),
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.expenseRed),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final refunded = await widget.repository.deleteWithRefund(_goal.id);
+      if (!mounted) return;
+      Navigator.pop(context);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              refunded > 0
+                  ? 'Goal deleted · ${formatMoney(refunded)} refunded'
+                  : 'Goal deleted',
+            ),
+          ),
+        );
+    } catch (error) {
+      if (mounted) _showMessage(failureMessage(error));
     }
   }
 
