@@ -47,6 +47,27 @@ app/src/main/java/com/example/mobilefinance/
 └── util/                    # Helpers: formatters, date utilities, constants
 ```
 
+### Flutter Goals module
+
+The Goals feature is a Flutter module embedded in the Android app (add-to-app). **All Flutter/Dart code goes in `goals_module/lib/`**, next to `app/`:
+
+```text
+finance-mobile-project/
+├── app/                     # Kotlin host app (opens the Goals screen)
+├── goals_module/            # (to add) Flutter module
+│   ├── pubspec.yaml         # Flutter dependencies
+│   ├── lib/
+│   │   ├── main.dart        # Entry point: reads config from Kotlin, starts the UI
+│   │   ├── bridge/          # MethodChannel client (Dart <-> Kotlin)
+│   │   ├── data/            # Goal models, GoalRepository interface, Supabase + fake implementations
+│   │   └── ui/              # Flutter front end
+│   │       ├── screens/     # Goals list, goal details, create/edit goal
+│   │       ├── widgets/     # Reusable widgets (goal card, dialogs)
+│   │       └── theme/       # Colors and typography matching the Kotlin app
+│   └── test/                # Dart tests
+└── supabase/                # Shared back end (SQL schema, RLS, RPC functions)
+```
+
 ### Conventions
 
 - **Entities** are named `XEntity` (e.g. `TransactionEntity`), **DAOs** `XDao`, **repositories** `XRepository`.
