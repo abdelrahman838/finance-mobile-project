@@ -6,6 +6,7 @@ import '../../data/goal_repository.dart';
 import '../theme/app_theme.dart';
 import '../widgets/add_goal_fab.dart';
 import '../widgets/state_views.dart';
+import 'goal_form_screen.dart';
 import 'goals_list/goal_row.dart';
 import 'goals_list/goals_hero.dart';
 
@@ -98,7 +99,23 @@ class _GoalsListScreenState extends State<GoalsListScreen> {
 
   void _openGoal(Goal goal) {}
 
-  void _createGoal() {}
+  Future<void> _createGoal() async {
+    final created = await Navigator.push<Goal>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => GoalFormScreen(repository: widget.repository),
+      ),
+    );
+    if (created == null || !mounted) return;
+    _showMessage('Goal created');
+    await _refresh();
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
 
   static GoalsSummary _summarize(_GoalsData data) {
     final goals = data.goals;
