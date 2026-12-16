@@ -11,6 +11,8 @@ dependencies:
     sdk: flutter
   material_ui: ^1.0.0
   cupertino_icons: ^1.0.8
+  supabase: ^2.16.6
+  http: ^1.7.0
 
 dev_dependencies:
   flutter_test:
