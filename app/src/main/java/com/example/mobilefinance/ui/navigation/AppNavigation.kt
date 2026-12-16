@@ -23,10 +23,14 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.mobilefinance.data.remote.SupabaseAuthRepository
 import com.example.mobilefinance.data.remote.SupabaseDashboardRepository
+import com.example.mobilefinance.data.remote.SupabaseGoalRepository
 import com.example.mobilefinance.data.remote.SupabaseTransactionRepository
 import com.example.mobilefinance.ui.screens.addTransaction.AddTransactionRoute
 import com.example.mobilefinance.ui.screens.addTransaction.AddTransactionViewModel
+import com.example.mobilefinance.ui.screens.assistant.AssistantRoute
+import com.example.mobilefinance.ui.screens.assistant.AssistantViewModel
 import com.example.mobilefinance.ui.screens.dashboard.DashboardRoute
+import com.example.mobilefinance.ui.screens.dashboard.DashboardTab
 import com.example.mobilefinance.ui.screens.dashboard.DashboardViewModel
 import com.example.mobilefinance.ui.screens.editTransaction.EditTransactionRoute
 import com.example.mobilefinance.ui.screens.editTransaction.EditTransactionScreenViewModel
@@ -54,6 +58,7 @@ object Routes {
     fun addTransaction(userId: String): String = "add_transaction/$userId"
     const val TRANSACTIONS_PATTERN = "transactions/{userId}"
     fun transactions(userId: String): String = "transactions/$userId"
+    const val ASSISTANT = "assistant"
 }
 
 private const val KEY_SIGNED_UP_EMAIL = "signed_up_email"
@@ -79,6 +84,7 @@ fun AppNavigation() {
     val navController = rememberNavController()
     val authRepository = remember { SupabaseAuthRepository() }
     val transactionRepository = remember { SupabaseTransactionRepository() }
+    val goalRepository = remember { SupabaseGoalRepository(transactionRepository = transactionRepository) }
     val dashboardRepository = remember {
         SupabaseDashboardRepository(transactionRepository, authRepository)
     }
@@ -148,7 +154,19 @@ fun AppNavigation() {
                 onAddTransaction = { navController.navigate(Routes.addTransaction(userId)) },
                 onSeeAllTransactions = { navController.navigate(Routes.transactions(userId)) },
                 onTransactionClick = { id -> navController.navigate(Routes.editTransaction(id)) },
-                onTabSelected = {}
+                onTabSelected = { tab ->
+                    if (tab == DashboardTab.SMARTTOY) navController.navigate(Routes.ASSISTANT)
+                }
+            )
+        }
+
+        composable(Routes.ASSISTANT) {
+            val assistantViewModel: AssistantViewModel = viewModel(
+                factory = AssistantViewModel.provideFactory(transactionRepository, goalRepository)
+            )
+            AssistantRoute(
+                viewModel = assistantViewModel,
+                onNavigateBack = { navController.popBackStack() }
             )
         }
 
