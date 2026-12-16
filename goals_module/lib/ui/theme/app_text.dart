@@ -84,6 +84,16 @@ abstract final class AppText {
     letterSpacing: 1,
   );
 
+  /// "CATEGORY" above the category cards: Material `labelSmall` in the
+  /// Kotlin theme (`Type.kt`), colored `InkLabel`.
+  static const categoryLabel = TextStyle(
+    color: AppColors.inkLabel,
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 1.2,
+    height: 16 / 12,
+  );
+
   static const fieldError = TextStyle(
     color: AppColors.expenseRed,
     fontSize: 12,

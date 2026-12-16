@@ -4,35 +4,40 @@ import '../../goal_style.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/form_field_box.dart';
 
-/// Horizontal row of icon cards, like `CategorySelectorRow` in the Kotlin app.
-class GoalIconPicker extends StatelessWidget {
-  const GoalIconPicker({
+/// Horizontal row of category cards, like `CategorySelectorRow` in the
+/// Kotlin Add Transaction screen. Each category carries its own icon.
+class GoalCategoryPicker extends StatelessWidget {
+  const GoalCategoryPicker({
     super.key,
     required this.selected,
     required this.onSelected,
   });
 
-  final String selected;
-  final ValueChanged<String> onSelected;
+  /// Null when the goal's stored category matches no card.
+  final GoalCategory? selected;
+  final ValueChanged<GoalCategory> onSelected;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const FieldLabel('Icon'),
+        const Padding(
+          padding: EdgeInsets.only(left: 4),
+          child: Text('CATEGORY', style: AppText.categoryLabel),
+        ),
         const SizedBox(height: AppDimens.labelGap),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           clipBehavior: Clip.none,
           child: Row(
             children: [
-              for (final (index, style) in goalIcons.indexed) ...[
+              for (final (index, category) in goalCategories.indexed) ...[
                 if (index > 0) const SizedBox(width: 12),
-                _IconCard(
-                  style: style,
-                  isSelected: style.key == selected,
-                  onTap: () => onSelected(style.key),
+                _CategoryCard(
+                  category: category,
+                  isSelected: category == selected,
+                  onTap: () => onSelected(category),
                 ),
               ],
             ],
@@ -44,25 +49,26 @@ class GoalIconPicker extends StatelessWidget {
 }
 
 /// Like `CategoryCard`: dark when selected, white with an outline otherwise.
-class _IconCard extends StatelessWidget {
-  const _IconCard({
-    required this.style,
+class _CategoryCard extends StatelessWidget {
+  const _CategoryCard({
+    required this.category,
     required this.isSelected,
     required this.onTap,
   });
 
-  final GoalIconStyle style;
+  final GoalCategory category;
   final bool isSelected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final style = goalIconStyle(category.iconKey);
     return Semantics(
       button: true,
       selected: isSelected,
-      label: '${style.label} icon',
+      label: '${category.label} category',
       child: Material(
-        key: ValueKey('goal_icon_${style.key}'),
+        key: ValueKey('goal_category_${category.label}'),
         color: isSelected ? AppColors.ink : AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppDimens.iconTileRadius),
@@ -96,7 +102,7 @@ class _IconCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  style.label,
+                  category.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

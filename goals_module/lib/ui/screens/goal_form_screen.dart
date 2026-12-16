@@ -35,9 +35,9 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   final _amount = TextEditingController();
   final _description = TextEditingController();
 
-  String _icon = goalIcons.first.key;
+  String _icon = goalCategories.first.iconKey;
   String _color = goalColorHexes.first;
-  String? _category;
+  String? _category = goalCategories.first.label;
   DateTime? _deadline;
 
   /// Errors only show after the first save attempt, then update live.
@@ -179,10 +179,11 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                 ),
               ],
               const SizedBox(height: AppDimens.fieldGap),
-              GoalIconPicker(
-                selected: _icon,
-                onSelected: (key) => setState(() {
-                  _icon = key;
+              GoalCategoryPicker(
+                selected: goalCategoryFor(category: _category, icon: _icon),
+                onSelected: (category) => setState(() {
+                  _category = category.label;
+                  _icon = category.iconKey;
                 }),
               ),
               const SizedBox(height: AppDimens.fieldGap),
@@ -190,13 +191,6 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                 selected: _color,
                 onSelected: (hex) => setState(() {
                   _color = hex;
-                }),
-              ),
-              const SizedBox(height: AppDimens.fieldGap),
-              GoalCategoryPicker(
-                selected: _category,
-                onSelected: (category) => setState(() {
-                  _category = category;
                 }),
               ),
               const SizedBox(height: AppDimens.fieldGap),

@@ -80,16 +80,17 @@ void main() {
     expect(find.text('New Bike'), findsNWidgets(2));
     expect(find.text(r'$850.50'), findsOneWidget);
 
-    final flight = find.byKey(const ValueKey('goal_icon_flight'));
-    await tester.ensureVisible(flight);
+    final travel = find.byKey(const ValueKey('goal_category_Travel'));
+    await tester.ensureVisible(travel);
     await tester.pumpAndSettle();
-    await tester.tap(flight);
+    await tester.tap(travel);
     await tapSave(tester);
 
     expect(results, hasLength(1));
     final created = results.single!;
     expect(created.title, 'New Bike');
     expect(created.targetAmount, 850.5);
+    expect(created.category, 'Travel');
     expect(created.icon, 'flight');
     expect(created.currentAmount, 0);
   });

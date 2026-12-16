@@ -31,7 +31,8 @@ const _teal = Color(0xFF1F8A9B);
 const _tealSoft = Color(0xFFDDF2F4);
 const _red = Color(0xFFD13B3B);
 
-/// Icons offered in the goal form, in picker order.
+/// Every icon a goal can show. Includes keys only seen in older data, such as
+/// `headphones` from the seed script.
 const goalIcons = [
   GoalIconStyle(
     'savings',
@@ -74,6 +75,13 @@ const goalIcons = [
     AppColors.orange,
     AppColors.peach,
   ),
+  GoalIconStyle(
+    'other',
+    'Other',
+    Icons.more_horiz,
+    AppColors.inkMuted,
+    AppColors.background,
+  ),
 ];
 
 /// The style for an icon key from the database. Unknown keys get [goalIcons]
@@ -105,13 +113,47 @@ Color goalColor(String? hex) {
   return Color(0xFF000000 | value);
 }
 
-/// Categories offered in the goal form.
+/// A goal category: what the user picks in the form, like the category cards
+/// in the Kotlin Add Transaction screen. Picking one also sets the goal's icon.
+class GoalCategory {
+  const GoalCategory(this.label, this.iconKey);
+
+  /// Stored in `goals.category`.
+  final String label;
+
+  /// Stored in `goals.icon`; see [goalIcons].
+  final String iconKey;
+}
+
+/// Categories offered in the goal form, in picker order.
 const goalCategories = [
-  'Savings',
-  'Tech',
-  'Travel',
-  'Home',
-  'Education',
-  'Health',
-  'Other',
+  GoalCategory('Savings', 'savings'),
+  GoalCategory('Emergency', 'shield'),
+  GoalCategory('Travel', 'flight'),
+  GoalCategory('Tech', 'laptop'),
+  GoalCategory('Car', 'car'),
+  GoalCategory('Home', 'home'),
+  GoalCategory('Education', 'school'),
+  GoalCategory('Health', 'health'),
+  GoalCategory('Gift', 'gift'),
+  GoalCategory('Shopping', 'shopping'),
+  GoalCategory('Other', 'other'),
 ];
+
+/// The picker card that matches a stored goal: same label and icon first,
+/// then the same label, then the same icon. Null when nothing matches.
+GoalCategory? goalCategoryFor({String? category, String? icon}) {
+  final label = category?.trim().toLowerCase();
+  final key = icon?.trim().toLowerCase();
+  bool sameLabel(GoalCategory c) => c.label.toLowerCase() == label;
+  for (final test in <bool Function(GoalCategory)>[
+    (c) => sameLabel(c) && c.iconKey == key,
+    sameLabel,
+    (c) => c.iconKey == key,
+  ]) {
+    for (final c in goalCategories) {
+      if (test(c)) return c;
+    }
+  }
+  return null;
+}

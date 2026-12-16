@@ -34,4 +34,36 @@ void main() {
     expect(goalColor('#12'), AppColors.green700);
     expect(goalColor('#GGGGGG'), AppColors.green700);
   });
+
+  test('every category has its own icon', () {
+    for (final category in goalCategories) {
+      expect(goalIconStyle(category.iconKey).key, category.iconKey);
+    }
+  });
+
+  group('goalCategoryFor', () {
+    test('prefers the card with the same label and icon', () {
+      expect(
+        goalCategoryFor(category: 'Travel', icon: 'flight')!.label,
+        'Travel',
+      );
+    });
+
+    test('falls back to the label, then the icon', () {
+      // Seed data: "Emergency Fund" is category Savings with a shield icon.
+      expect(
+        goalCategoryFor(category: 'savings', icon: 'shield')!.label,
+        'Savings',
+      );
+      expect(
+        goalCategoryFor(category: 'Gadgets', icon: 'laptop')!.label,
+        'Tech',
+      );
+    });
+
+    test('is null when nothing matches', () {
+      expect(goalCategoryFor(category: 'Gadgets', icon: 'headphones'), isNull);
+      expect(goalCategoryFor(), isNull);
+    });
+  });
 }
