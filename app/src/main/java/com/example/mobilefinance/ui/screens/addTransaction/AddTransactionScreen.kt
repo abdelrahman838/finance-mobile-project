@@ -588,7 +588,9 @@ fun CategorySelectorRow(
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            TransactionCategory.entries.forEach { category ->
+            // Goal money moves only through the Goals screen (contribute RPC),
+            // so a plain "Goals" expense here would never reach a goal.
+            TransactionCategory.entries.filter { it != TransactionCategory.GOALS }.forEach { category ->
                 CategoryCard(
                     category = category,
                     isSelected = category == selectedCategory,
