@@ -228,11 +228,3 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
     );
   }
 }
-
-/// `1200` or `12.5`: an amount as the user would type it.
-String amountText(double amount) {
-  final fixed = amount.toStringAsFixed(2);
-  if (fixed.endsWith('.00')) return fixed.substring(0, fixed.length - 3);
-  if (fixed.endsWith('0')) return fixed.substring(0, fixed.length - 1);
-  return fixed;
-}

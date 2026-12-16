@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:goals_module/data/fake_goal_repository.dart';
 import 'package:goals_module/data/goal.dart';
+import 'package:goals_module/ui/format.dart';
 import 'package:goals_module/ui/screens/goal_form_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
