@@ -26,10 +26,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.content.Intent
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.mobilefinance.ui.screens.goals.GoalsActivity
 import com.example.mobilefinance.ui.theme.*
 
 enum class TransactionCategory(val label: String, val icon: ImageVector) {
@@ -88,7 +90,10 @@ fun EditTransactionRoute(
         onUpdateClick = viewModel::updateTransaction,
         onDeleteClick = viewModel::onShowDeleteConfirmation,
         onConfirmDelete = viewModel::deleteTransaction,
-        onDismissDeleteDialog = viewModel::onDismissDeleteConfirmation
+        onDismissDeleteDialog = viewModel::onDismissDeleteConfirmation,
+        onOpenGoals = {
+            context.startActivity(Intent(context, GoalsActivity::class.java))
+        }
     )
 }
 
@@ -111,7 +116,8 @@ fun EditTransactionScreen(
     onUpdateClick: () -> Unit = {},
     onDeleteClick: () -> Unit = {},
     onConfirmDelete: () -> Unit = {},
-    onDismissDeleteDialog: () -> Unit = {}
+    onDismissDeleteDialog: () -> Unit = {},
+    onOpenGoals: () -> Unit = {}
 ) {
     Scaffold(
         containerColor = Background
@@ -137,6 +143,16 @@ fun EditTransactionScreen(
                 amountText = state.summaryAmountText,
                 icon = state.selectedCategory.icon
             )
+
+            if (state.isGoalTransfer) {
+                GoalTransferNotice(
+                    dateTime = state.dateTime,
+                    description = state.description,
+                    onOpenGoals = onOpenGoals
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+                return@Column
+            }
 
             // Expense Type Switch
             ExpenseIncomeToggle(
@@ -577,7 +593,11 @@ fun CategorySelectorRow(
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            TransactionCategory.entries.forEach { category ->
+            // "Goals" is not offered: goal money moves only through the Goals
+            // screen. It still shows for older rows that already use it.
+            TransactionCategory.entries.filter {
+                it != TransactionCategory.GOALS || it == selectedCategory
+            }.forEach { category ->
                 CategoryCard(
                     category = category,
                     isSelected = category == selectedCategory,
@@ -841,6 +861,82 @@ fun ActionButtons(
                 fontWeight = FontWeight.SemiBold
             )
         }
+    }
+}
+
+/** Shown instead of the form for rows linked to a goal (see `isGoalTransfer`). */
+@Composable
+fun GoalTransferNotice(
+    dateTime: String,
+    description: String,
+    onOpenGoals: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = Surface,
+        border = BorderStroke(1.dp, Outline),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("goal_transfer_notice")
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(Green100, CircleShape)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Savings,
+                        contentDescription = null,
+                        tint = Green700,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = "Goal transfer",
+                    color = Ink,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+            Text(
+                text = "This money moved between your balance and a savings goal. " +
+                    "To change it, add money or withdraw from the goal in Goals.",
+                color = InkMuted,
+                fontSize = 14.sp
+            )
+            Text(text = dateTime, color = InkMuted, fontSize = 13.sp)
+            if (description.isNotBlank()) {
+                Text(text = description, color = InkMuted, fontSize = 13.sp)
+            }
+        }
+    }
+
+    Button(
+        onClick = onOpenGoals,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Green700,
+            contentColor = Surface
+        ),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp)
+            .testTag("open_goals_button")
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Savings,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(text = "Open Goals", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 

@@ -33,6 +33,11 @@ data class EditTransactionUiState(
     val rawDate: String = "",
     val rawTime: String = "",
 
+    // Set when the row is a goal contribution/withdrawal/refund. Those rows
+    // move money through Supabase RPCs, so editing or deleting them here would
+    // leave the goal's saved amount out of sync. They are read-only.
+    val goalId: Long? = null,
+
     // Dialog & Picker States
     val showDatePicker: Boolean = false,
     val showTimePicker: Boolean = false,
@@ -66,6 +71,9 @@ data class EditTransactionUiState(
 
     val isAmountValid: Boolean
         get() = (amount.toDoubleOrNull() ?: 0.0) > 0.0
+
+    val isGoalTransfer: Boolean
+        get() = goalId != null
 }
 
 // ViewModel for Edit Transaction screen.
@@ -110,6 +118,7 @@ class EditTransactionScreenViewModel(
                         _uiState.update {
                             it.copy(
                                 transactionId = tx.transactionId,
+                                goalId = tx.goalId,
                                 merchantName = tx.title,
                                 amount = String.format(Locale.US, "%.2f", tx.amount),
                                 isExpense = !tx.type.equals("INCOME", ignoreCase = true),
@@ -262,7 +271,7 @@ class EditTransactionScreenViewModel(
 
     fun updateTransaction() {
         val state = _uiState.value
-        if (state.isLoading) return
+        if (state.isLoading || state.isGoalTransfer) return
 
         val amountVal = state.amount.toDoubleOrNull()
         val amountError = when {
@@ -362,7 +371,7 @@ class EditTransactionScreenViewModel(
 
     fun deleteTransaction() {
         val state = _uiState.value
-        if (state.isLoading) return
+        if (state.isLoading || state.isGoalTransfer) return
 
         val remoteRepo = supabaseRepository
         val dao = transactionDao

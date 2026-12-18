@@ -47,6 +47,27 @@ app/src/main/java/com/example/mobilefinance/
 └── util/                    # Helpers: formatters, date utilities, constants
 ```
 
+### Flutter Goals module
+
+The Goals feature is a Flutter module embedded in the Android app (add-to-app). **All Flutter/Dart code goes in `goals_module/lib/`**, next to `app/`:
+
+```text
+finance-mobile-project/
+├── app/                     # Kotlin host app (opens the Goals screen)
+├── goals_module/            # Flutter module
+│   ├── pubspec.yaml         # Flutter dependencies
+│   ├── lib/
+│   │   ├── main.dart        # Entry point: reads config from Kotlin, starts the UI
+│   │   ├── bridge/          # MethodChannel client (Dart <-> Kotlin)
+│   │   ├── data/            # Goal models, GoalRepository interface, Supabase + fake implementations
+│   │   └── ui/              # Flutter front end
+│   │       ├── screens/     # Goals list, goal details, create/edit goal
+│   │       ├── widgets/     # Reusable widgets (goal card, dialogs)
+│   │       └── theme/       # Colors and typography matching the Kotlin app
+│   └── test/                # Dart tests
+└── supabase/                # Shared back end (SQL schema, RLS, RPC functions)
+```
+
 ### Conventions
 
 - **Entities** are named `XEntity` (e.g. `TransactionEntity`), **DAOs** `XDao`, **repositories** `XRepository`.
@@ -61,8 +82,21 @@ app/src/main/java/com/example/mobilefinance/
    ```bash
    git clone https://github.com/abdelrahman838/finance-mobile-project.git
    ```
-2. Open the project in Android Studio and let Gradle sync.
-3. Build and run on an emulator or device (API 24+):
+2. Add the Supabase keys to `local.properties` (never commit this file):
+   ```properties
+   SUPABASE_URL=...
+   SUPABASE_ANON_KEY=...
+   ```
+3. Install [Flutter](https://docs.flutter.dev/get-started/install) 3.50.3 or newer and build the Goals module. Repeat this whenever the code in `goals_module/` changes:
+   ```bash
+   cd goals_module
+   flutter pub get
+   flutter build aar --no-profile
+   cd ..
+   ```
+   If Gradle runs out of memory, set the environment variable `GRADLE_OPTS` to `-Dorg.gradle.jvmargs=-Xmx2g` and try again.
+4. Open the project in Android Studio and let Gradle sync.
+5. Build and run on an emulator or device (API 24+):
    ```bash
    ./gradlew assembleDebug
    ```

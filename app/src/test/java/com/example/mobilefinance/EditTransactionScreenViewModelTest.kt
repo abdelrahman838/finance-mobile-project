@@ -269,4 +269,41 @@ class EditTransactionScreenViewModelTest {
         verify(transactionDao).deleteTransaction(roomTx)
         assertTrue(viewModel.uiState.value.isDeleted)
     }
+
+    @Test
+    fun goalLinkedTransaction_isReadOnly_updateAndDeleteDoNothing() = runTest(testDispatcher) {
+        val goalRow = sampleDto(7L).copy(goalId = 3L, category = "GOALS", title = "Goal Contribution")
+        whenever(supabaseRepository.getTransactionById(7L)).thenReturn(goalRow)
+
+        val viewModel = EditTransactionScreenViewModel(
+            savedStateHandle = SavedStateHandle(mapOf("transactionId" to 7L)),
+            supabaseRepository = supabaseRepository
+        )
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.isGoalTransfer)
+
+        viewModel.updateTransaction()
+        viewModel.deleteTransaction()
+        advanceUntilIdle()
+
+        verify(supabaseRepository, never()).updateTransaction(
+            any(), any(), any(), any(), any(), any(), any(), any()
+        )
+        verify(supabaseRepository, never()).deleteTransaction(any())
+        assertFalse(viewModel.uiState.value.isUpdated)
+        assertFalse(viewModel.uiState.value.isDeleted)
+    }
+
+    @Test
+    fun plainTransaction_isNotGoalTransfer() = runTest(testDispatcher) {
+        whenever(supabaseRepository.getTransactionById(42L)).thenReturn(sampleDto(42L))
+
+        val viewModel = EditTransactionScreenViewModel(
+            savedStateHandle = SavedStateHandle(mapOf("transactionId" to 42L)),
+            supabaseRepository = supabaseRepository
+        )
+        advanceUntilIdle()
+
+        assertFalse(viewModel.uiState.value.isGoalTransfer)
+    }
 }
